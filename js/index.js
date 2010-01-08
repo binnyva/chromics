@@ -10,6 +10,7 @@ function main() {
 	
 	//Find the options on the current page - this will be given in the ajax request to get the next strips
 	var url = location.href.toString();
+	url = url.replace(/#.+$/,""); // Remove the bookmark(#header usually)
 	
 	var look_for = $(["show", "comic", "order"]);
 	
@@ -26,9 +27,13 @@ function loadNewStrips(html) {
 	loading_next_comics = false;
 	
 	if(html == "<p>No Comics Found</p>") reached_final_comic = true;
-	else $("strips-area").innerHTML += html; // Insert the comics after the final comic.
-	
-	all_strips = $(".strip"); // Caches the strips
+	else {
+		var div = document.createElement("DIV");
+		div.innerHTML = html; 
+		document.getElementById("strips-area").appendChild(div); // Insert the comics after the final comic.
+		
+		all_strips = $(".strip"); // Caches the strips
+	}
 }
 
 function monitor() {
@@ -54,51 +59,27 @@ function monitor() {
 	var biggest_owner = 0;
 	var biggest_ownership = 0;
 	
-	all_strips.each(function(el,i) {
-		var ele = $(el);
-		var id = ele.id.toString().replace(/[^\d]+/g,"");
-		if(active_strip != id) {
-			var strip_position = ele.getPosition()['y'];
-			var elements_screen_ownership = 0;
-			
-			// There should be a single formula to calculate this.
-			var strip_starts_before_window_starts=strip_position < scroll_position;
-			var strip_starts_after_window_starts= strip_position > scroll_position;
-			var strip_starts_before_window_ends	= strip_position < scroll_position + window.innerHeight;
-			var strip_ends_after_window_starts	= strip_position + ele.clientHeight > scroll_position;
-			var strip_ends_before_window_ends	= strip_position + ele.clientHeight < scroll_position + window.innerHeight;
-			var strip_ends_after_window_ends	= strip_position + ele.clientHeight > scroll_position + window.innerHeight;
-			
-			// 6 Cases
-			// 1st Case - The strip begins and ends before the window. Don't worry about this.
-			
-			// 2nd Case - The strip begin before the window and ends in the window.
-			if(strip_starts_before_window_starts && strip_ends_after_window_starts && strip_ends_before_window_ends) {
-				elements_screen_ownership = strip_position + ele.clientHeight - scroll_position;
+	var ele = document.elementFromPoint(50, 100); // Find the element at this x/y location on the screen.
+	if(ele) {
+		// If the element at top is NOT a strip <div>...
+		if(!ele.className || !ele.getAttribute("class").match(/\bstrip\b/)) {
+			while(ele.parentNode) { // Go top until we get the DIV tag.
+				if(ele.nodeName == "DIV" && ele.className && ele.className.match(/\bstrip\b/)) break;
+				
+				ele = ele.parentNode;
 			}
-			
-			// 3rd Case - The strip begins and ends inside the window.
-			else if(strip_starts_after_window_starts && strip_ends_before_window_ends) {
-				elements_screen_ownership = ele.clientHeight;
-			}
-			
-			// 4th Case - Strip begins in the window but ends after the window ends
-			else if(strip_starts_after_window_starts && strip_starts_before_window_ends && strip_ends_after_window_ends) {
-				elements_screen_ownership = (window.innerHeight + scroll_position) - strip_position;
-			}
-			
-			// 5th Case - strip begins and ends after the window ends. No need to worry about this.
-			
-			// 6th Case - Strip begins before the window and ends after it.
-			else if(strip_starts_before_window_starts && strip_ends_after_window_ends) {
-				elements_screen_ownership = window.innerHeight;
-			}
-			
-			
-			if(elements_screen_ownership == ele.clientHeight) return activateStrip(id, ele); // The strip is fully in the window.
-			else if(elements_screen_ownership > (window.innerHeight*2/3)) return activateStrip(id, ele); //If a strip has the majority
 		}
-	});
+		
+		// And if it is the <div> we want...
+		if(ele.className && ele.className.match(/\bstrip\b/)) {
+			// We have a strip at top - active it...
+			var strip = $(ele);
+			var id = strip.id.toString().replace(/[^\d]+/g,"");
+			if(active_strip != id) { //if its not already active
+				return activateStrip(id, strip);	
+			}
+		}
+	}
 }
 
 // Set the given strip as the currently active strip. Also make other active strips inactive and gives the current one the 'read' status.
