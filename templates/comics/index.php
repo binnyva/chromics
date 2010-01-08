@@ -6,7 +6,7 @@
 </form>
 
 <table>
-<tr><th>Comic</th><th>Subscibe</th><th>Site</th><th colspan="2">Actions</th></tr>
+<tr><th>Comic</th><th>Subscribe</th><th>Site</th><th>Feed</th><th colspan="2">Actions</th></tr>
 <?php
 $row = 0;
 foreach($comics as $comic) {
@@ -23,6 +23,7 @@ foreach($comics as $comic) {
 <?php } ?></td>
 
 <td><a href="<?=$comic['url']?>" class="with-icon site">Site</a></td>
+<td><a href="<?=$comic['feed']?>" class="with-icon feed">Feed</a></td>
 
 <td class="action"><a class="icon edit" href="edit.php?id=<?=$id?>">Edit</a></td>
 <td class="action"><a class="icon delete confirm" title="Delete '<?=$comic['name']?>'" href="delete.php?id=<?=$id?>">Delete</a></td></tr>

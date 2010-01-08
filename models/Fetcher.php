@@ -26,7 +26,7 @@ class Fetcher {
 			// Get the feed.
 			if(!$feed['feed']) continue;
 			$feed_details = load($feed['feed'],array(
-					'return_info'	=>	true, 					 		    //'cache'=>true,
+					'return_info'	=>	true, 					 		    'cache'=>true,
 					'modified_since'=> $feed['last_downloaded_on'],
 				));
 			$feed_contents = $feed_details['body'];
