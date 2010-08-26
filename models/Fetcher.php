@@ -26,7 +26,7 @@ class Fetcher {
 			// Get the feed.
 			if(!$feed['feed']) continue;
 			$feed_details = load($feed['feed'],array(
-					'return_info'	=>	true, 					 		    'cache'=>true,
+					'return_info'	=>	true, 					 		    //'cache'=>true,
 					'modified_since'=> $feed['last_downloaded_on'],
 				));
 			$feed_contents = $feed_details['body'];
@@ -134,6 +134,9 @@ class Fetcher {
 					if(is_array($title)) $title = implode('', $title);
 					if(!isset($strip['link'])) $strip['link'] = '';
 					if(!$title) $title = 'Comic for ' . date('jS M, Y', strtotime($time));
+					
+					// Remove problematic html from contents...
+					$contents = preg_replace(array('/<link [^>]+>/'), array(''), $contents);
 					
 					$sql->execQuery("UPDATE Comic SET latest_comic_fetched_on='$time' WHERE id=$feed[id] AND '$time'>latest_comic_fetched_on"); //Yes, its not normalized - I know. Now shut up
 					$sql->execQuery("INSERT INTO Strip(name, image_url, url, contents, guid, added_on, comic_id) "

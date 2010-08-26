@@ -2,11 +2,12 @@ active_strip = 0; //The currently active strip
 loading_next_comics = false;
 reached_final_comic = false;
 extra_query = "";
-all_strips = [];
+last_added_on = "";
+
 
 function main() {
 	$(window).on("scroll", monitor);
-	all_strips = $(".strip");
+	last_added_on = $("input").last().value;
 	
 	//Find the options on the current page - this will be given in the ajax request to get the next strips
 	var url = location.href.toString();
@@ -28,11 +29,11 @@ function loadNewStrips(html) {
 	
 	if(html == "<p>No Comics Found</p>") reached_final_comic = true;
 	else {
-		var div = document.createElement("DIV");
-		div.innerHTML = html; 
-		document.getElementById("strips-area").appendChild(div); // Insert the comics after the final comic.
+		document.getElementById("strips-area").innerHTML = document.getElementById("strips-area").innerHTML + html;
 		
-		all_strips = $(".strip"); // Caches the strips
+		// Get the last comic time. This might not be the best way to do it.
+		var added_on_times = html.match(/<input type="hidden" name="added_on" value="[^"]+" \/>/g);
+		last_added_on = added_on_times[added_on_times.length-1].match(/value="([^"]+)"/)[1];
 	}
 }
 
@@ -45,11 +46,7 @@ function monitor() {
 		loading_next_comics = true;
 		loading();
 		
-		var strips_array = all_strips.get();
-		var final_strip = strips_array[strips_array.length - 1];
-		var added_on = final_strip.getElementsByTagName("input")[0].value;
-		
-		JSL.ajax("get_comics.php?ajax=1" + extra_query + "&added_after="+escape(added_on)).bind({
+		JSL.ajax("get_comics.php?ajax=1" + extra_query + "&added_after="+escape(last_added_on)).bind({
 			"onSuccess"	: loadNewStrips,
 			"onError"	: ajaxError,
 			"format"	: "html"
@@ -88,6 +85,8 @@ function activateStrip(id, ele) {
 	
 	active_strip = id;
 	$(".active").each(function(old_active) { //Mark the last active comic as read.
+		if(!old_active || !old_active.removeClass) return;
+		
 		old_active.removeClass("active");
 		old_active.addClass("read");
 	});
