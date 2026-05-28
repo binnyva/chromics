@@ -95,7 +95,7 @@ class Fetcher {
 				
 				if(!$image_url and isset($strip['link']) and $strip['link']) { // Most likely the image is available only on the site - not in the feed.
 					// In some comics, the link is a direct link to the image.
-					$ext_arr = split("\.",basename($strip['link']));
+					$ext_arr = explode(".", basename($strip['link']));
 					$extension = '';
 					if(count($ext_arr) == 2) $extension = $ext_arr[1];
 					if(in_array($extension, $image_extensions)) { //Yes, its an image extension.
